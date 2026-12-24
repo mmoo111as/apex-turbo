@@ -1,0 +1,42 @@
+{
+  "id": "./?source=pwa",
+  "name": "Apex Turbo",
+  "short_name": "Apex Turbo",
+  "description": "أبيكس توربو — سباق السرعة الحقيقية ثلاثي الأبعاد مع 6 سيارات حقيقية ولعب جماعي أوفلاين وأونلاين.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#060911",
+  "theme_color": "#060911",
+  "categories": ["games", "racing"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
