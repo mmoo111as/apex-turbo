@@ -17,7 +17,7 @@ function configureTex(canvas, repeatX, repeatY, isColor = true) {
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(repeatX, repeatY);
-  tex.anisotropy = 8;
+  tex.anisotropy = 2;
   if (isColor) tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
@@ -26,7 +26,7 @@ export function getRoadPBR(envId) {
   const key = `road_${envId}`;
   if (cache.has(key)) return cache.get(key);
 
-  const S = 1024;
+  const S = 512;
   const colC = document.createElement('canvas'); colC.width = S; colC.height = S;
   const colX = colC.getContext('2d');
   const bmpC = document.createElement('canvas'); bmpC.width = S; bmpC.height = S;
@@ -44,7 +44,7 @@ export function getRoadPBR(envId) {
   rghX.fillStyle = `rgb(${baseRough},${baseRough},${baseRough})`; rghX.fillRect(0, 0, S, S);
 
   // Fine asphalt mineral aggregate grain
-  const grainCount = 48000;
+  const grainCount = 10000;
   for (let i = 0; i < grainCount; i++) {
     const x = rand() * S, y = rand() * S;
     const sz = rand() < 0.85 ? 2 : 3;
@@ -107,8 +107,8 @@ export function getRoadPBR(envId) {
   }
 
   // Red & White motorsport rumble curbs along outer edges
-  const curbW = 28;
-  const stripeH = 64;
+  const curbW = 14;
+  const stripeH = 32;
   for (let y = 0; y < S; y += stripeH) {
     const isRed = (Math.floor(y / stripeH) % 2) === 0;
     const c = envId === 'ice' ? (isRed ? '#0284c7' : '#f1f5f9') : (isRed ? '#d62828' : '#f1f5f9');
@@ -116,29 +116,29 @@ export function getRoadPBR(envId) {
     colX.fillRect(0, y, curbW, stripeH);
     colX.fillRect(S - curbW, y, curbW, stripeH);
     bmpX.fillStyle = '#c8c8c8';
-    bmpX.fillRect(0, y, curbW, stripeH - 4);
-    bmpX.fillRect(S - curbW, y, curbW, stripeH - 4);
+    bmpX.fillRect(0, y, curbW, stripeH - 2);
+    bmpX.fillRect(S - curbW, y, curbW, stripeH - 2);
   }
 
   // Crisp solid yellow/amber outer edge lines
   colX.fillStyle = envId === 'ice' ? '#7dd3fc' : '#f59e0b';
-  colX.fillRect(curbW + 14, 0, 12, S);
-  colX.fillRect(S - curbW - 26, 0, 12, S);
+  colX.fillRect(curbW + 7, 0, 6, S);
+  colX.fillRect(S - curbW - 13, 0, 6, S);
 
   // Crisp dashed white lane dividers (5 lanes -> 4 dividers)
   colX.fillStyle = 'rgba(248, 250, 252, 0.92)';
   [0.23, 0.41, 0.59, 0.77].forEach(f => {
-    const lx = Math.round(f * S) - 5;
-    for (let y = 0; y < S; y += 128) {
-      colX.fillRect(lx, y + 18, 10, 68);
+    const lx = Math.round(f * S) - 3;
+    for (let y = 0; y < S; y += 64) {
+      colX.fillRect(lx, y + 9, 5, 34);
     }
   });
 
   // Subtle cat-eye reflectors between dashes
   colX.fillStyle = '#e0f2fe';
   [0.23, 0.41, 0.59, 0.77].forEach(f => {
-    const lx = Math.round(f * S) - 4;
-    for (let y = 0; y < S; y += 128) colX.fillRect(lx, y + 104, 8, 8);
+    const lx = Math.round(f * S) - 2;
+    for (let y = 0; y < S; y += 64) colX.fillRect(lx, y + 52, 4, 4);
   });
 
   const result = {
@@ -157,7 +157,7 @@ export function getGroundPBR(envId) {
   const key = `ground_${envId}`;
   if (cache.has(key)) return cache.get(key);
 
-  const S = 1024;
+  const S = 512;
   const colC = document.createElement('canvas'); colC.width = S; colC.height = S;
   const colX = colC.getContext('2d');
   const bmpC = document.createElement('canvas'); bmpC.width = S; bmpC.height = S;

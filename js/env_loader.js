@@ -1,6 +1,6 @@
 /* =====================================================================
-   Apex Turbo — Real 3D Environment GLB Asset Loader & Auto-Normalizer
-   (Palms, Snowy Pines, Fallen Tree — no giant concert fence or flying bridge!)
+   Apex Turbo — Strict Lazy Environment GLB Asset Loader
+   Only loads assets needed by the active biome (no eager boot downloads!)
 ===================================================================== */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -12,27 +12,17 @@ const loader = new GLTFLoader();
 loader.setDRACOLoader(dracoLoader);
 
 const ENV_FILES = {
-  palm2:      { url: './assets/env/realistic_palm_tree_2_free.glb',          targetHeight: 11.2, singlePalm: true },
-  palm4:      { url: './assets/env/realistic_palm_tree_4_free.glb',          targetHeight: 10.6 },
   pines:      { url: './assets/env/snowy_pine_trees_pack__ps1_low_poly.glb', targetHeight: 11.2 },
   fallenTree: { url: './assets/env/snowy_fallen_tree.glb',                   targetLength: 7.4  },
-  highway:    { url: './assets/env/nfs_undercover_ds_-_highway_battle.glb',  targetLength: 190 },
+  highway:    { url: './assets/env/nfs_undercover_ds_-_highway_battle.glb',  targetLength: 190  },
 };
 
-function normalizeEnvModel(rawInput, cfg) {
-  let raw = rawInput;
+const envCache = {};
+const inFlight = new Set();
+
+function normalizeEnvModel(raw, cfg) {
   const root = new THREE.Group();
   const holder = new THREE.Group();
-
-  // Extract one complete hero palm (M_Palm_P2_31) with solid trunk from the multi-palm pack
-  if (cfg.singlePalm) {
-    let chosen = null;
-    raw.traverse((o) => {
-      if (!chosen && !o.isMesh && o.name && o.name.includes('M_Palm_P2_31')) chosen = o;
-    });
-    if (chosen) raw = chosen;
-  }
-
   holder.add(raw);
   root.add(holder);
 
@@ -57,13 +47,12 @@ function normalizeEnvModel(rawInput, cfg) {
   const center = box.getCenter(new THREE.Vector3());
   holder.position.x -= center.x;
   holder.position.z -= center.z;
-  // Embed slightly below y=0 (-0.3m) so bases are always firmly planted in ground!
   holder.position.y -= (box.min.y + 0.30);
 
   raw.traverse((obj) => {
     if (obj.isMesh) {
       obj.castShadow = false;
-      obj.receiveShadow = true;
+      obj.receiveShadow = false;
       const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
       mats.forEach((m) => {
         if (!m) return;
@@ -81,22 +70,36 @@ function normalizeEnvModel(rawInput, cfg) {
   return root;
 }
 
-export function loadAllEnvAssets(onReady) {
-  const out = {};
-  Object.entries(ENV_FILES).forEach(([key, cfg]) => {
+export function loadEnvForBiome(envId, gfxQuality, onReady) {
+  const needed = [];
+  if (envId === 'mountain' || envId === 'ice') needed.push('pines');
+  if (envId === 'ice') needed.push('fallenTree');
+  // Highway skyline backdrop only loads on Rain + High quality (594 meshes!)
+  if (envId === 'rain' && gfxQuality === 'high') needed.push('highway');
+
+  needed.forEach((key) => {
+    if (envCache[key] || inFlight.has(key)) return;
+    const cfg = ENV_FILES[key];
+    if (!cfg) return;
+    inFlight.add(key);
     loader.load(
       cfg.url,
       (gltf) => {
+        inFlight.delete(key);
         try {
-          out[key] = normalizeEnvModel(gltf.scene, cfg);
-          if (onReady) onReady(key, out[key], out);
+          envCache[key] = normalizeEnvModel(gltf.scene, cfg);
+          if (onReady) onReady(key, envCache[key], envCache);
         } catch (err) {
           console.warn('Env normalize failed:', key, err);
         }
       },
       undefined,
-      (err) => console.warn('Env load failed:', cfg.url, err)
+      (err) => {
+        inFlight.delete(key);
+        console.warn('Env load failed:', cfg.url, err);
+      }
     );
   });
-  return out;
+
+  return envCache;
 }

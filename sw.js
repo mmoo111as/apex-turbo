@@ -1,5 +1,5 @@
-const CACHE_VERSION = 'apex-turbo-v4.1.0-ghpages';
-const MODEL_CACHE = 'apex-turbo-models-v1';
+const CACHE_VERSION = 'apex-turbo-v4.2.1-perf';
+const MODEL_CACHE = 'apex-turbo-models-v2-draco';
 
 // Core app shell + QR offline library + Supabase SDK + Three.js engine precached immediately
 const PRECACHE_ASSETS = [

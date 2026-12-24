@@ -331,6 +331,8 @@ window.ApexData = (() => {
       playerName: 'سائق Apex',
       aiDifficulty: 'medium',
       fillWithBots: true,
+      gfxQuality: 'medium',
+      showPerfHud: false,
       bestSpeedAll: 0,
       bestTimes: {},
       ghosts: {},
@@ -363,6 +365,8 @@ window.ApexData = (() => {
       if (typeof p.playerName === 'string' && p.playerName.trim()) base.playerName = p.playerName.trim().slice(0, 18);
       if (['easy', 'medium', 'hard'].includes(p.aiDifficulty)) base.aiDifficulty = p.aiDifficulty;
       if (typeof p.fillWithBots === 'boolean') base.fillWithBots = p.fillWithBots;
+      if (['low', 'medium', 'high'].includes(p.gfxQuality)) base.gfxQuality = p.gfxQuality;
+      if (typeof p.showPerfHud === 'boolean') base.showPerfHud = p.showPerfHud;
       if (typeof p.bestSpeedAll === 'number') base.bestSpeedAll = p.bestSpeedAll;
       if (p.bestTimes && typeof p.bestTimes === 'object') base.bestTimes = p.bestTimes;
       if (p.ghosts && typeof p.ghosts === 'object') base.ghosts = p.ghosts;

@@ -75,6 +75,18 @@
   #fallback-glb-note.show { display: inline-flex; }
   .glb-import-btn { padding: 4px 10px; border-radius: 8px; background: rgba(245,158,11,0.28); border: 1px solid #fbbf24; color: #fff; font-size: 11px; font-weight: 800; cursor: pointer; }
 
+  /* Fullscreen Progress Loading Screen & Optional Perf HUD */
+  #loading-screen { position: fixed; inset: 0; z-index: 160; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; background: radial-gradient(circle at 50% 40%, rgba(34,211,238,0.14), transparent 55%), rgba(5,8,16,0.92); backdrop-filter: blur(10px); }
+  #loading-screen.show { display: flex; }
+  .ls-title { font-family: var(--font-num); font-size: 26px; font-weight: 900; color: #fff; direction: ltr; }
+  .ls-title span { color: var(--accent-cyan); }
+  .ls-file { font-size: 12px; font-weight: 700; color: #cffafe; direction: rtl; text-align: center; }
+  .ls-bar-track { width: min(320px, 80vw); height: 8px; border-radius: 99px; background: rgba(255,255,255,0.12); overflow: hidden; }
+  #ls-bar-fill { width: 0%; height: 100%; border-radius: 99px; background: linear-gradient(90deg,#22d3ee,#f59e0b); transition: width 0.14s; }
+  #ls-pct { font-family: var(--font-num); font-size: 13px; font-weight: 800; color: #fde68a; }
+  #perf-hud { position: fixed; top: max(48px, calc(var(--safe-top) + 42px)); left: 50%; transform: translateX(-50%); z-index: 48; display: none; align-items: center; gap: 10px; padding: 3px 10px; border-radius: 99px; background: rgba(0,0,0,0.72); border: 1px solid rgba(52,211,153,0.45); color: #a7f3d0; font-family: var(--font-num); font-size: 10.5px; font-weight: 800; direction: ltr; pointer-events: none; }
+  #perf-hud.show { display: inline-flex; }
+
   /* Top HUD Bar */
   #hud-top { position: absolute; top: max(5px, var(--safe-top)); left: max(8px, var(--safe-left)); right: max(8px, var(--safe-right)); z-index: 10; display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: clamp(4px, 0.9vw, 9px); pointer-events: none; transition: opacity 0.3s, visibility 0.3s; }
   #hud-top.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
@@ -363,6 +375,13 @@
   </div>
 
   <!-- Loading & Fallback GLB Notice -->
+  <div id="loading-screen" class="show">
+    <div class="ls-title">APEX <span>TURBO</span></div>
+    <div class="ls-file" id="ls-file-text">جاري تجهيز المحرك...</div>
+    <div class="ls-bar-track"><div id="ls-bar-fill"></div></div>
+    <div id="ls-pct">0%</div>
+  </div>
+  <div id="perf-hud"><span id="perf-fps">-- FPS</span><span id="perf-calls">-- DC</span><span id="perf-tris">-- TRI</span></div>
   <div id="model-loading"><span id="model-loading-text">جاري تحميل المجسم...</span></div>
   <div id="fallback-glb-note">
     <span>الملف المطلوب غير موجود: <code id="fallback-glb-name"></code></span>
@@ -591,6 +610,14 @@
       </div>
       <span id="gyro-status-hint" style="font-size:10.5px;color:var(--text-muted);display:none;">أمل الهاتف يميناً ويساراً واضغط معايرة.</span>
     </div>
+    <div class="setting-group"><span class="setting-label">جودة الرسوميات والأداء (لحماية البطارية والحرارة)</span>
+      <div class="seg-row" id="gfx-quality-group">
+        <button class="seg-btn" type="button" data-gfx="low">خفيف</button>
+        <button class="seg-btn active" type="button" data-gfx="medium">متوازن</button>
+        <button class="seg-btn" type="button" data-gfx="high">عالي</button>
+      </div>
+    </div>
+    <div class="toggle-row"><span>عداد الأداء (FPS / Draw Calls)</span><button class="toggle-btn" id="btn-toggle-perf" type="button">مغلق</button></div>
     <div class="toggle-row"><span>الوضع الصعب (Hardcore — إعادة من الصفر عند التصادم القاتل)</span><button class="toggle-btn" id="btn-toggle-hardcore" type="button">مغلق</button></div>
     <div class="toggle-row"><span>اهتزاز الاستجابة</span><button class="toggle-btn on" id="btn-toggle-vibrate" type="button">مفعّل</button></div>
     <div class="toggle-row"><span>ملء الشاشة والأفقي</span><button class="toggle-btn" id="btn-toggle-fullscreen" type="button">تفعيل</button></div>
